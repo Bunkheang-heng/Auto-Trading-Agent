@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>XAUUSD MT5 LLM Control Panel</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #111827; color: #e5e7eb; }
+    h1, h2, h3 { margin-top: 0; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .card { background: #1f2937; border: 1px solid #374151; border-radius: 8px; padding: 14px; flex: 1; min-width: 300px; }
+    button { padding: 8px 12px; border-radius: 6px; border: 1px solid #4b5563; background: #2563eb; color: white; cursor: pointer; }
+    button.secondary { background: #374151; }
+    button.danger { background: #991b1b; }
+    label { display: inline-flex; align-items: center; gap: 8px; margin-right: 16px; }
+    pre { background: #0b1220; border: 1px solid #374151; padding: 10px; border-radius: 6px; overflow: auto; max-height: 260px; }
+    .message { padding: 10px; border-radius: 6px; margin-bottom: 12px; }
+    .success { background: #14532d; }
+    .error { background: #7f1d1d; }
+    .info { background: #1e3a8a; }
+    .muted { color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <h1>XAUUSD MT5 LLM Control Panel</h1>
+  <p class="muted">Simple HTML UI for connection, cycle control, and logs.</p>
+
+  {% if message %}
+    <div class="message {{ message_type }}">{{ message }}</div>
+  {% endif %}
+
+  <div class="row">
+    <div class="card">
+      <h2>Connection</h2>
+      <p>Connected: <strong>{{ "Yes" if connected else "No" }}</strong></p>
+      <div class="row">
+        <form method="post" action="/connect">
+          <button type="submit">Connect MT5</button>
+        </form>
+        <form method="post" action="/disconnect">
+          <button class="danger" type="submit">Disconnect</button>
+        </form>
+        <form method="get" action="/refresh">
+          <button class="secondary" type="submit">Refresh</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Run One Cycle</h2>
+      <form method="post" action="/run-cycle">
+        <p>
+          <label>
+            <input type="checkbox" name="execute_trades" {% if execute_trades %}checked{% endif %}>
+            Execute trades
+          </label>
+          <label>
+            <input type="checkbox" name="wait_for_new_candle" checked>
+            Wait for new closed candle
+          </label>
+        </p>
+        <button type="submit">Run Cycle</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="card">
+      <h3>Live Status</h3>
+      <pre>{{ status_json }}</pre>
+    </div>
+    <div class="card">
+      <h3>Last Cycle Result</h3>
+      <pre>{{ result_json if result_json else "No cycle run yet." }}</pre>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="card">
+      <h3>Recent Snapshots</h3>
+      <pre>{% for line in logs.snapshots %}{{ line }}
+{% endfor %}</pre>
+    </div>
+    <div class="card">
+      <h3>Recent Decisions</h3>
+      <pre>{% for line in logs.decisions %}{{ line }}
+{% endfor %}</pre>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="card">
+      <h3>Recent Orders</h3>
+      <pre>{% for line in logs.orders %}{{ line }}
+{% endfor %}</pre>
+    </div>
+    <div class="card">
+      <h3>Recent Errors</h3>
+      <pre>{% for line in logs.errors %}{{ line }}
+{% endfor %}</pre>
+    </div>
+  </div>
+</body>
+</html>

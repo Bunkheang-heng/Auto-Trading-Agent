@@ -1,0 +1,4 @@
+MetaTrader5>=5.0.45; platform_system == "Windows"
+python-dotenv>=1.0.0
+Flask>=3.0.0
+requests>=2.31.0
